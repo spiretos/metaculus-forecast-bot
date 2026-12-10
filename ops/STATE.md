@@ -11,3 +11,8 @@ Started 2026-12-10. Goal: autonomous income. Chosen bet: Metaculus FutureEval AI
 
 ## Status 2026-12-10
 - Template cloned (upstream = Metaculus/metac-bot-template), deps install OK (uv). Blocked on keys from the human.
+- Smoke test OK (2026-12-10): 10 forecasts in bot-testing-area. Real OpenRouter cost $0.012/question (haiku-5.5 x5 + perplexity/sonar research).
+- Fall season (id 33121, $50k): forecasting ends 2027-01-06. Questions arrive every ~3h and stay open only ~3h
+  => the bot must run every ~20 min => GitHub Actions (public repo) is needed.
+- MiniBench (id 33204): the current round stopped taking forecasts on 12-02 and closes 12-18. The next round is expected after that.
+- Estimated cost: ~8 q/day x $0.012 = ~$3/month. There is room for a stronger model.

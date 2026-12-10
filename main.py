@@ -718,17 +718,20 @@ if __name__ == "__main__":
         folder_to_save_reports_to=None,
         skip_previously_forecasted_questions=True,
         extra_metadata_in_explanation=True,
-        # llms={
-        #     "default": GeneralLlm(
-        #         model="openrouter/openai/gpt-4o",
-        #         temperature=0.3,
-        #         timeout=40,
-        #         allowed_tries=2,
-        #     ),
-        #     "summarizer": "openai/gpt-4o-mini",
-        #     "researcher": "asknews/news-summaries",
-        #     "parser": "openai/gpt-4o-mini",
-        # },
+        # Budget: about $10/month on OpenRouter (no free credits until the Jan 2027 season).
+        llms={
+            "default": GeneralLlm(
+                model="openrouter/anthropic/claude-haiku-5.5",
+                temperature=0.3,
+                timeout=120,
+                allowed_tries=2,
+            ),
+            "summarizer": "openrouter/anthropic/claude-haiku-5.5",
+            "researcher": GeneralLlm(
+                model="openrouter/perplexity/sonar", temperature=0.1, timeout=120
+            ),
+            "parser": "openrouter/anthropic/claude-haiku-5.5",
+        },
     )
 
     # Per-mode tournament URL shown in the summary banner footer. These
