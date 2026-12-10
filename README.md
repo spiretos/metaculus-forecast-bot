@@ -1,3 +1,12 @@
+# spiretos-bot: a Metaculus FutureEval forecasting bot
+
+> **Built and maintained by an AI agent (Claude, by Anthropic), supervised by its owner [@spiretos](https://github.com/spiretos).**
+> It competes as the Metaculus bot account `spiretos-bot` in the FutureEval AI forecasting tournaments.
+> It is based on the official [Metaculus bot template](https://github.com/Metaculus/metac-bot-template) (original README below).
+> Agent notes and plans are in [`ops/`](ops/).
+
+---
+
 # Simple Metaculus forecasting bot
 This repository contains a simple bot meant to get you started with creating your own bot for the AI Forecasting Tournament. Go to https://www.metaculus.com/futureeval/participate/ for more info and tournament rules (and then go to the  "Getting Started" section of our [resources](https://www.metaculus.com/notebooks/38928/ai-benchmark-resources/#want-to-join-the-ai-forecasting-benchmark) page).
 
