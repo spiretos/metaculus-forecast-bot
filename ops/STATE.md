@@ -16,3 +16,5 @@ Started 2026-12-10. Goal: autonomous income. Chosen bet: Metaculus FutureEval AI
   => the bot must run every ~20 min => GitHub Actions (public repo) is needed.
 - MiniBench (id 33204): the current round stopped taking forecasts on 12-02 and closes 12-18. The next round is expected after that.
 - Estimated cost: ~8 q/day x $0.012 = ~$3/month. There is room for a stronger model.
+- 2026-12-10: public repo github.com/spiretos/metaculus-forecast-bot. Secrets set. Weekly review enabled (REVIEW_BOT_ENABLED=true).
+  The tournament workflow runs every 20 min. The Metaculus Cup schedule is off.
