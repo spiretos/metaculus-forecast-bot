@@ -1,7 +1,7 @@
 # HUMAN_TODO (the only file you need to read)
 
 ## NOW (~15 minutes, once)
-1. [ ] Create a Metaculus account (your real identity; prizes need ID verification later):
+1. [x] (2026-12-10, bot spiretos-bot id 315762) Create a Metaculus account (your real identity; prizes need ID verification later):
        https://www.metaculus.com/futureeval/participate/
        Then Settings > My Forecasting Bots > Create Bot (the FIRST bot is the prize-eligible one).
        Copy the bot's API token and paste it into c:\dev\autonomo\forecast\bot\.env as METACULUS_TOKEN=...
