@@ -13,9 +13,16 @@ concurrency:
 
 
 # Daily job to run the simple forecast bot
+# Scheduled triggers never fire on this repo (tested 2026-12-11), so each run starts the next one.
+# The "pace" environment has a 30-min wait timer: the next run waits without holding a runner.
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   forecast_job:
-    runs-on: ubuntu-latest # determines the machine that will run the job - keep as is
+    runs-on: ubuntu-latest
+    environment: pace # determines the machine that will run the job - keep as is
     steps: # sets up the steps that will be run in order
       # setup repository with all necessary dependencies - keep as is
       - name: Check out repository
@@ -44,3 +51,8 @@ jobs:
           ASKNEWS_CLIENT_ID: ${{ secrets.ASKNEWS_CLIENT_ID }}
           ASKNEWS_SECRET: ${{ secrets.ASKNEWS_SECRET }}
           KEENABLE_API_KEY: ${{ secrets.KEENABLE_API_KEY }}
+      - name: Start the next run (self-chaining)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run "${{ github.workflow }}" --repo "${{ github.repository }}" --ref main

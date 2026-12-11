@@ -18,3 +18,8 @@ Started 2026-12-10. Goal: autonomous income. Chosen bet: Metaculus FutureEval AI
 - Estimated cost: ~8 q/day x $0.012 = ~$3/month. There is room for a stronger model.
 - 2026-12-10: public repo github.com/spiretos/metaculus-forecast-bot. Secrets set. Weekly review enabled (REVIEW_BOT_ENABLED=true).
   The tournament workflow runs every 20 min. The Metaculus Cup schedule is off.
+- 2026-12-11: GitHub scheduled triggers NEVER fire on this repo (even a */10 heartbeat test did nothing for 50 min; no GitHub incident).
+  Workaround: the tournament workflow chains itself (its last step dispatches the next run via GITHUB_TOKEN). It runs in the
+  environment "pace" (30-min wait timer, holds no runner) => one run about every ~33 min. Questions stay open ~3h, so that is enough.
+  If the chain breaks: `gh workflow run run_bot_on_tournament.yaml -R spiretos/metaculus-forecast-bot`.
+- 2026-12-11 08:00: first real tournament forecast (q 46942). About 3 questions were missed overnight.
