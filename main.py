@@ -193,6 +193,42 @@ class FallTemplateBot2026(ForecastBot):
 
     ##################################### BINARY QUESTIONS #####################################
 
+    # ---- spiretos-bot additions ------------------------------------------------
+    # Diverse ensemble: each of the N predictions for a question uses the next model in this list.
+    # Measured cost per call on a ~7k-token prompt (2026-12-12): sonnet-5.5 $0.024, luna-pro $0.0055,
+    # deepseek-v4.1-flash $0.0034, haiku-5.5 $0.0014, luna $0.0007 => ~$0.035/question (budget ~$10/month, ~240 q/month).
+    FORECASTER_MODELS = [
+        "openrouter/anthropic/claude-sonnet-5.5",
+        "openrouter/openai/gpt-5.6-luna-pro",
+        "openrouter/deepseek/deepseek-v4.1-flash",
+        "openrouter/anthropic/claude-haiku-5.5",
+        "openrouter/openai/gpt-5.6-luna",
+    ]
+    _forecaster_counters: dict = {}
+
+    def _forecaster_llm(self, question: MetaculusQuestion) -> GeneralLlm:
+        key = question.id_of_question or question.page_url
+        i = self._forecaster_counters.get(key, 0)
+        self._forecaster_counters[key] = i + 1
+        model = self.FORECASTER_MODELS[i % len(self.FORECASTER_MODELS)]
+        return GeneralLlm(model=model, temperature=0.3, timeout=180, allowed_tries=2)
+
+    @staticmethod
+    def _time_context(question: MetaculusQuestion) -> str:
+        now = datetime.now(timezone.utc)
+        lines = [f"Today is {now.strftime('%Y-%m-%d %H:%M')} UTC."]
+        for label, t in (
+            ("Forecasting on this question closes", question.close_time),
+            ("The question is scheduled to resolve", question.scheduled_resolution_time),
+        ):
+            if t:
+                if t.tzinfo is None:
+                    t = t.replace(tzinfo=timezone.utc)
+                days = (t - now).total_seconds() / 86400
+                lines.append(f"{label} on {t.strftime('%Y-%m-%d %H:%M')} UTC ({days:.1f} days from now).")
+        lines.append("Use these dates for any time calculation. Do not guess the current date.")
+        return "\n".join(lines)
+
     async def _run_forecast_on_binary(
         self, question: BinaryQuestion, research: str
     ) -> ReasonedPrediction[float]:
@@ -216,13 +252,14 @@ class FallTemplateBot2026(ForecastBot):
             Your research assistant says:
             {research}
 
-            Today is {datetime.now().strftime("%Y-%m-%d")}.
+            {self._time_context(question)}
 
             Before answering you write:
             (a) The time left until the outcome to the question is known.
             (b) The status quo outcome if nothing changed.
             (c) A brief description of a scenario that results in a No outcome.
             (d) A brief description of a scenario that results in a Yes outcome.
+            (e) A base rate: how often comparable situations resolved Yes in the past (name the reference class).
 
             You write your rationale remembering that good forecasters put extra weight on the status quo outcome since the world changes slowly most of the time.
             {self._get_conditional_disclaimer_if_necessary(question)}
@@ -238,7 +275,7 @@ class FallTemplateBot2026(ForecastBot):
         question: BinaryQuestion,
         prompt: str,
     ) -> ReasonedPrediction[float]:
-        reasoning = await self.get_llm("default", "llm").invoke(prompt)
+        reasoning = await self._forecaster_llm(question).invoke(prompt)
         logger.info(f"Reasoning for URL {question.page_url}: {reasoning}")
         parsing_instructions = clean_indents(
             f"""
@@ -286,7 +323,7 @@ class FallTemplateBot2026(ForecastBot):
             Your research assistant says:
             {research}
 
-            Today is {datetime.now().strftime("%Y-%m-%d")}.
+            {self._time_context(question)}
 
             Before answering you write:
             (a) The time left until the outcome to the question is known.
@@ -320,7 +357,7 @@ class FallTemplateBot2026(ForecastBot):
             {self._create_resolved_question_parsing_message()}
             """
         )
-        reasoning = await self.get_llm("default", "llm").invoke(prompt)
+        reasoning = await self._forecaster_llm(question).invoke(prompt)
         logger.info(f"Reasoning for URL {question.page_url}: {reasoning}")
         predicted_option_list: PredictedOptionList = await structure_output(
             text_to_structure=reasoning,
@@ -364,7 +401,7 @@ class FallTemplateBot2026(ForecastBot):
             Your research assistant says:
             {research}
 
-            Today is {datetime.now().strftime("%Y-%m-%d")}.
+            {self._time_context(question)}
 
             {lower_bound_message}
             {upper_bound_message}
@@ -403,7 +440,7 @@ class FallTemplateBot2026(ForecastBot):
         question: NumericQuestion,
         prompt: str,
     ) -> ReasonedPrediction[NumericDistribution]:
-        reasoning = await self.get_llm("default", "llm").invoke(prompt)
+        reasoning = await self._forecaster_llm(question).invoke(prompt)
         logger.info(f"Reasoning for URL {question.page_url}: {reasoning}")
         parsing_instructions = clean_indents(
             f"""
@@ -458,7 +495,7 @@ class FallTemplateBot2026(ForecastBot):
             Your research assistant says:
             {research}
 
-            Today is {datetime.now().strftime("%Y-%m-%d")}.
+            {self._time_context(question)}
 
             {lower_bound_message}
             {upper_bound_message}
@@ -499,7 +536,7 @@ class FallTemplateBot2026(ForecastBot):
         question: DateQuestion,
         prompt: str,
     ) -> ReasonedPrediction[NumericDistribution]:
-        reasoning = await self.get_llm("default", "llm").invoke(prompt)
+        reasoning = await self._forecaster_llm(question).invoke(prompt)
         logger.info(f"Reasoning for URL {question.page_url}: {reasoning}")
         parsing_instructions = clean_indents(
             f"""
@@ -710,6 +747,21 @@ if __name__ == "__main__":
     # Configure the bot. The `llms=` block below is commented out to use
     # whichever default models forecasting-tools picks based on your env vars;
     # uncomment and edit to pin specific models.
+    # Budget guard: when the OpenRouter key has less than $3 left, swap the expensive model for a cheap one.
+    try:
+        import json as _json, os as _os, urllib.request as _ur
+        _req = _ur.Request("https://openrouter.ai/api/v1/key", headers={"Authorization": f"Bearer {_os.environ['OPENROUTER_API_KEY']}"})
+        _remaining = _json.load(_ur.urlopen(_req, timeout=30))["data"].get("limit_remaining")
+        logger.info(f"OpenRouter budget remaining: {_remaining}")
+        if _remaining is not None and _remaining < 3:
+            FallTemplateBot2026.FORECASTER_MODELS = [
+                m.replace("anthropic/claude-sonnet-5.5", "anthropic/claude-haiku-5.5")
+                for m in FallTemplateBot2026.FORECASTER_MODELS
+            ]
+            logger.warning("Low budget: running the cheap ensemble")
+    except Exception as e:
+        logger.warning(f"Budget check failed: {e}")
+
     template_bot = FallTemplateBot2026(
         research_reports_per_question=1,
         predictions_per_research_report=5,

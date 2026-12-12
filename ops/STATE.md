@@ -25,3 +25,9 @@ Started 2026-12-10. Goal: autonomous income. Chosen bet: Metaculus FutureEval AI
 - 2026-12-11 08:00: first real tournament forecast (q 46942). About 3 questions were missed overnight.
 - 2026-12-12: research switched to AskNews (single API key, secret ASKNEWS_API_KEY; the wallet has $15 of free credit, and the free-tier request was emailed).
   Smoke test: 10/10 forecasts, news found for each question.
+- 2026-12-12 IMPROVEMENTS v1: (1) a time-context block (today, close and resolve dates with days left) replaces the bare date
+  (fixes the "10 days vs 2 days" error); (2) a 5-model ensemble (sonnet-5.5, gpt-5.6-luna-pro, deepseek-v4.1-flash, haiku-5.5,
+  gpt-5.6-luna), one model per prediction, median aggregation (library); (3) a base-rate step in the binary prompt;
+  (4) a budget guard: under $3 left on OpenRouter, sonnet is swapped for haiku.
+  Measured: ~$0.05/question on test questions (long numeric/MC ones). Load is ~4 season q/day + MiniBench (~60 per 2 weeks).
+  Expect about $8 until the season ends on 2027-01-06. Balance after tests: ~$8.3.
