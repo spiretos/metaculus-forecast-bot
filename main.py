@@ -727,9 +727,7 @@ if __name__ == "__main__":
                 allowed_tries=2,
             ),
             "summarizer": "openrouter/anthropic/claude-haiku-5.5",
-            "researcher": GeneralLlm(
-                model="openrouter/perplexity/sonar", temperature=0.1, timeout=120
-            ),
+            "researcher": "asknews/news-summaries",  # AskNews ($15 free wallet credit)
             "parser": "openrouter/anthropic/claude-haiku-5.5",
         },
     )

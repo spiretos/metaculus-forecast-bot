@@ -23,3 +23,5 @@ Started 2026-12-10. Goal: autonomous income. Chosen bet: Metaculus FutureEval AI
   environment "pace" (30-min wait timer, holds no runner) => one run about every ~33 min. Questions stay open ~3h, so that is enough.
   If the chain breaks: `gh workflow run run_bot_on_tournament.yaml -R spiretos/metaculus-forecast-bot`.
 - 2026-12-11 08:00: first real tournament forecast (q 46942). About 3 questions were missed overnight.
+- 2026-12-12: research switched to AskNews (single API key, secret ASKNEWS_API_KEY; the wallet has $15 of free credit, and the free-tier request was emailed).
+  Smoke test: 10/10 forecasts, news found for each question.
