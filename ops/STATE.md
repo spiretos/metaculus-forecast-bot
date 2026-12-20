@@ -31,3 +31,7 @@ Started 2026-12-10. Goal: autonomous income. Chosen bet: Metaculus FutureEval AI
   (4) a budget guard: under $3 left on OpenRouter, sonnet is swapped for haiku.
   Measured: ~$0.05/question on test questions (long numeric/MC ones). Load is ~4 season q/day + MiniBench (~60 per 2 weeks).
   Expect about $8 until the season ends on 2027-01-06. Balance after tests: ~$8.3.
+- 2026-12-20 CHECK: the chain is healthy (369 ok runs since 12-12). GitHub schedules now fire too (the review ran on schedule 12-15); duplicates get cancelled by concurrency.
+  Season: 34 questions forecast, 2 scored: q47041 +25.3 spot peer, q46942 -26.0. Rank 540/1134 (noise; too early).
+  MiniBench round: 60/60 forecast, none scored yet. OpenRouter: $6.24 used, $3.76 left; the budget guard (<$3) is about to switch to the cheap ensemble.
+  Note: bot-review on Windows needs PYTHONUTF8=1 (cp1252 crash when it writes the json).
