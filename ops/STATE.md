@@ -35,3 +35,4 @@ Started 2026-12-10. Goal: autonomous income. Chosen bet: Metaculus FutureEval AI
   Season: 34 questions forecast, 2 scored: q47041 +25.3 spot peer, q46942 -26.0. Rank 540/1134 (noise; too early).
   MiniBench round: 60/60 forecast, none scored yet. OpenRouter: $6.24 used, $3.76 left; the budget guard (<$3) is about to switch to the cheap ensemble.
   Note: bot-review on Windows needs PYTHONUTF8=1 (cp1252 crash when it writes the json).
+- 2026-12-20: the human topped up OpenRouter (account total credits 20) and raised the key limit to 15 => $8.76 left for the bot, enough to 2027-01-06.
